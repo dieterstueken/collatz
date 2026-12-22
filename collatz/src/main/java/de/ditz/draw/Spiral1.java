@@ -57,50 +57,53 @@ public class Spiral1 extends AbstractDiagram {
             dots(Color.BLUE);
         }
 
-        void spiral(Color color) {
-            g.setColor(color);
+        void pointAt(double p, Draw draw) {
+            double t = Math.log(p)/L15;
+            double phi = t*2*Math.PI;
+            double x  = t*Math.sin(phi);
+            double y  = t*Math.cos(phi);
+            draw.at(x, y);
+        }
+
+        class DrawLine implements Draw {
             double x0 = 0;
             double y0 = 0;
-            for(double t=STEP; t<turns; t+=STEP) {
-                double phi = t*2*Math.PI;
-                double x1  = t*Math.sin(phi);
-                double y1  = t*Math.cos(phi);
-                drawLine(x0, y0, x1, y1);
+
+            @Override
+            public void at(double x1, double y1) {
+                int ix0 = scales.sx.pix(x0);
+                int iy0 = scales.sy.pix(y0);
+                int ix1 = scales.sx.pix(x1);
+                int iy1 = scales.sy.pix(y1);
+                g.drawLine(ix0, iy0, ix1, iy1);
                 x0 = x1;
                 y0 = y1;
             }
         }
 
+        void spiral(Color color) {
+            g.setColor(color);
+            DrawLine dl = new DrawLine();
+            double p;
+            for(p=1; p<64; p*=1.03125)
+                pointAt(p, dl);
+
+            for(p=Math.ceil(p); p<657; p+=1)
+                pointAt(p, dl);
+        }
+
         void dots(Color color) {
             g.setColor(color);
             for(int i=1; i<657; ++i) {
-                dot(i);
+                pointAt(i, this::drawOval);
             }
         }
 
-        void dot(double p) {
-            double t = Math.log(p)/L15;
-            double phi = t*2*Math.PI;
-            double x1  = t*Math.sin(phi);
-            double y1  = t*Math.cos(phi);
-
-            drawOval(x1, y1, 0.25);
-        }
-
-        private void drawOval(double x, double y, double s) {
-            int sx = (int) Math.ceil(2*scales.sx.dpu*s);
-            int sy = (int) Math.ceil(-2*scales.sy.dpu*s);
-            int ix = scales.sx.pix(x-s);
-            int iy = scales.sy.pix(y+s);
-            g.fillOval(ix, iy, sx, sy);
-        }
-
-        private void drawLine(double x0, double y0, double x1, double y1) {
-            int ix0 = scales.sx.pix(x0);
-            int iy0 = scales.sy.pix(y0);
-            int ix1 = scales.sx.pix(x1);
-            int iy1 = scales.sy.pix(y1);
-            g.drawLine(ix0, iy0, ix1, iy1);
+        private void drawOval(double x, double y) {
+            int s = 5;
+            int ix = scales.sx.pix(x);
+            int iy = scales.sy.pix(y);
+            g.fillOval(ix-s, iy-s, 2*s, 2*s);
         }
     }
 }

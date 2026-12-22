@@ -22,4 +22,8 @@ public class Scale2D {
         sx.center();
         sy.center();
     }
+
+    public double dpu() {
+        return Math.hypot(sx.dpu, sy.dpu);
+    }
 }
