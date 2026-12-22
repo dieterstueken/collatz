@@ -11,13 +11,13 @@ import java.awt.*;
  */
 public class Spiral1 extends AbstractDiagram {
 
-    public static void main(String ... args) {
+    static void main(String ... args) {
         SwingUtilities.invokeLater(Spiral1::openFrame);
     }
 
-    int turns = 16;
     static final double STEP = 0.0125;
     static final double L15 = Math.log(1.5);
+    static final long MAX = 100000;
 
     static void openFrame() {
         Pane2D pane = openPane();
@@ -53,21 +53,68 @@ public class Spiral1 extends AbstractDiagram {
         }
 
         void paint() {
-            spiral(Color.GRAY);
-            dots(Color.BLUE);
+            spiral();
         }
 
-        void pointAt(double p, Draw draw) {
-            double t = Math.log(p)/L15;
-            double phi = t*2*Math.PI;
-            double x  = t*Math.sin(phi);
-            double y  = t*Math.cos(phi);
+        void pointAt(double n, Draw draw) {
+            turnAt(Math.log(n)/L15, draw);
+        }
+
+        void turnAt(double turn, Draw draw) {
+            double phi = turn*Math.TAU;
+            double r = Math.log(turn+1);
+            double x  = r*Math.sin(phi);
+            double y  = r*Math.cos(phi);
             draw.at(x, y);
+        }
+
+        void spiral() {
+
+            DrawLine dl = new DrawLine();
+
+            g.setColor(Color.GRAY);
+            for(double t=0; t<10.25; t+=1/72.0)
+                turnAt(t, dl);
+
+            long n = Math.round(Math.ceil(Math.pow(1.5, 10.25)));
+
+            g.setColor(Color.RED);
+            for(int i=0; i<n; ++i)
+                pointAt(i, this::drawOval);
+
+            g.setColor(Color.GRAY);
+            pointAt(n++, dl);
+            
+            while(dl.step>0) {
+                pointAt(n, dl::dot);
+                ++n;
+            }
+        }
+
+        void dots(long max, Color color) {
+            g.setColor(color);
+            for(int i=1; i<max; ++i) {
+                pointAt(i, this::drawOval);
+            }
+        }
+
+        double drawOval(double x, double y) {
+            return drawOval(x, y, 5);
+        }
+
+        double drawOval(double x, double y, int s) {
+            int ix = scales.sx.pix(x)-s;
+            int iy = scales.sy.pix(y)-s;
+            s *= 2;
+            g.fillOval(ix, iy, s, s);
+            // return diameter by pixel
+            return s;
         }
 
         class DrawLine implements Draw {
             double x0 = 0;
             double y0 = 0;
+            int step = 0;
 
             @Override
             public void at(double x1, double y1) {
@@ -76,34 +123,38 @@ public class Spiral1 extends AbstractDiagram {
                 int ix1 = scales.sx.pix(x1);
                 int iy1 = scales.sy.pix(y1);
                 g.drawLine(ix0, iy0, ix1, iy1);
+
+                // distance by pixel
+                double dx = Math.hypot((x1 - x0)*scales.sx.dpu, (y1-y0)*scales.sy.dpu);
+                step = (int)(dx/3);
+
                 x0 = x1;
                 y0 = y1;
             }
-        }
 
-        void spiral(Color color) {
-            g.setColor(color);
-            DrawLine dl = new DrawLine();
-            double p;
-            for(p=1; p<64; p*=1.03125)
-                pointAt(p, dl);
+            void dot(double x, double y) {
+                double x0 = this.x0;
+                double y0 = this.y0;
 
-            for(p=Math.ceil(p); p<657; p+=1)
-                pointAt(p, dl);
-        }
+                at(x, y);
 
-        void dots(Color color) {
-            g.setColor(color);
-            for(int i=1; i<657; ++i) {
-                pointAt(i, this::drawOval);
+                if(step>0) {
+                    Color sav = g.getColor();
+                    g.setColor(Color.BLUE);
+                    drawOval(x0, y0, Math.min(step, 5));
+                    g.setColor(sav);
+                }
             }
-        }
 
-        private void drawOval(double x, double y) {
-            int s = 5;
-            int ix = scales.sx.pix(x);
-            int iy = scales.sy.pix(y);
-            g.fillOval(ix-s, iy-s, 2*s, 2*s);
+            public void reset() {
+                reset(0,0);
+            }
+
+            public void reset(double x, double y) {
+                x0 = x;
+                y0 = y;
+                step = 0;
+            }
         }
     }
 }
