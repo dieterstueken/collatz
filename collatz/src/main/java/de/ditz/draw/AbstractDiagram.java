@@ -14,6 +14,19 @@ abstract public class AbstractDiagram implements Paint2D {
         return Math.log(value) / L32;
     }
 
+    static int n2(long n) {
+        return Long.numberOfTrailingZeros(n);
+    }
+
+    static int n3(long n) {
+        int n3 = 0;
+        while(n!=0 && n%3==0) {
+            n3++;
+            n /= 3;
+        }
+        return n3;
+    }
+
     static double p15(double value) {
         return Math.pow(1.5, value);
     }

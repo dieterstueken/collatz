@@ -25,6 +25,8 @@ abstract public class WheelMouse extends MouseAdapter {
 
     abstract void mouseMoved(double x, double y);
 
+    abstract void mousePressed(double x, double y);
+
     void setPos(MouseEvent e) {
         ix = e.getX();
         iy = e.getY();
@@ -45,6 +47,9 @@ abstract public class WheelMouse extends MouseAdapter {
         int m = e.getModifiersEx() & InputEvent.BUTTON1_DOWN_MASK;
         if (m != 0) {
             setPos(e);
+            double x = scales.sx.val(e.getX());
+            double y = scales.sy.val(e.getY());
+            mousePressed(x, y);
         }
     }
 

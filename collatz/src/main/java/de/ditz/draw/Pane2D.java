@@ -43,10 +43,19 @@ public class Pane2D extends JPanel {
             public void mouseMoved(double x, double y) {
                 Pane2D.this.mouseMoved(x, y);
             }
+
+            @Override
+            public void mousePressed(double x, double y) {
+                Pane2D.this.mousePressed(x, y);
+            }
         };
     }
 
     protected void mouseMoved(double x, double y) {
+
+    }
+
+    protected void mousePressed(double x, double y) {
 
     }
 

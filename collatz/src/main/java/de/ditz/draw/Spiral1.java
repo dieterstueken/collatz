@@ -29,8 +29,17 @@ public class Spiral1 extends AbstractDiagram {
 
         Pane2D pane = new Pane2D(32) {
             @Override
-            protected void mouseMoved(double x, double y) {
-                super.mouseMoved(x, y);
+            protected void mousePressed(double x, double y) {
+                double tau = Math.atan2(x,y)/Math.TAU;
+                tau -= Math.floor(tau);
+
+                double dist = Math.hypot(x, y);
+                double turn = Math.rint(dist-tau) + tau;
+
+                double p = Math.pow(1.5, turn);
+                long n = Math.round(p);
+
+                System.out.format("%5.2f %8.2f %8.1f    %d:%d\n", tau, turn, p, n2(n), n3(n));
             }
         };
 
@@ -62,7 +71,10 @@ public class Spiral1 extends AbstractDiagram {
 
         void turnAt(double turn, Draw draw) {
             double phi = turn*Math.TAU;
-            double r = Math.log(turn+1);
+            //double r = Math.log(1+Math.log(turn+1));
+            //double r = L15*(1-Math.pow(1.5, -turn));
+            //double r = Math.log(turn+1) / (turn+1);
+            double r = turn;
             double x  = r*Math.sin(phi);
             double y  = r*Math.cos(phi);
             draw.at(x, y);
@@ -73,13 +85,13 @@ public class Spiral1 extends AbstractDiagram {
             DrawLine dl = new DrawLine();
 
             g.setColor(Color.GRAY);
-            for(double t=0; t<10.25; t+=1/72.0)
+            for(double t=0; t<12.25; t+=1/72.0)
                 turnAt(t, dl);
 
-            long n = Math.round(Math.ceil(Math.pow(1.5, 10.25)));
+            long n = Math.round(Math.ceil(Math.pow(1.5, 12.25)));
 
             g.setColor(Color.RED);
-            for(int i=0; i<n; ++i)
+            for(int i=1; i<n; ++i)
                 pointAt(i, this::drawOval);
 
             g.setColor(Color.GRAY);
