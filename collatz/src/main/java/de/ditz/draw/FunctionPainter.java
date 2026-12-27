@@ -9,15 +9,13 @@ import java.util.function.DoubleUnaryOperator;
  * Date: 30.06.24
  * Time: 15:54
  */
-public class FunctionPainter implements Paint2D {
+public class FunctionPainter extends ScaledDiagram {
 
     final DoubleUnaryOperator function;
 
-    final Scale2D scales;
-
     public FunctionPainter(Scale2D scales, DoubleUnaryOperator function) {
+        super(scales);
         this.function = function;
-        this.scales = scales;
     }
 
     int fy(int ix) {

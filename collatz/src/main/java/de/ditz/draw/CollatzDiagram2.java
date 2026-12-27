@@ -13,7 +13,7 @@ import static de.ditz.draw.CollatzDiagram.*;
  * Date: 30.06.24
  * Time: 15:58
  */
-public class CollatzDiagram2 extends AbstractDiagram {
+public class CollatzDiagram2 extends AbstractDiagram implements CoordinateListener {
 
     static final Digitizer DIG6 = new Digitizer("012345") ;
 
@@ -26,17 +26,7 @@ public class CollatzDiagram2 extends AbstractDiagram {
     }
 
     static Pane2D openPane() {
-
-        Pane2D pane = new Pane2D(32) {
-
-            @Override
-            protected void mouseMoved(double x, double y) {
-                //super.mouseMoved(x, y);
-                long p2 = (long) Math.rint(p2(x));
-                System.out.format("%6d %4ss %.2f\n", p2, DIG6.digits(p2), y);
-            }
-        };
-
+        Pane2D pane = new Pane2D(32);
         return pane.addLabels().addPainter(CollatzDiagram2::new);
     }
 
@@ -44,6 +34,14 @@ public class CollatzDiagram2 extends AbstractDiagram {
 
     public CollatzDiagram2(Scale2D scales) {
         super(scales);
+    }
+
+    @Override
+    public void send(EventType type, double x, double y) {
+        if(type==EventType.moved) {
+            long p2 = (long) Math.rint(p2(x));
+            System.out.format("%6d %4ss %.2f\n", p2, DIG6.digits(p2), y);
+        }
     }
 
     class Paint {

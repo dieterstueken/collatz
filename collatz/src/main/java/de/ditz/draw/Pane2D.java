@@ -20,6 +20,14 @@ public class Pane2D extends JPanel {
 
     final List<Paint2D> painters = new ArrayList<>();
 
+    final CoordinateListener listener = (type, x, y) -> {
+        for(Paint2D p : painters) {
+            if(p instanceof CoordinateListener pl) {
+                pl.send(type, x, y);
+            }
+        }
+    };
+
     public Pane2D(double dpu) {
         scales = new Scale2D(this::getWidth, this::getHeight, dpu);
 
@@ -33,30 +41,12 @@ public class Pane2D extends JPanel {
     }
 
     MouseAdapter mouseAdapter() {
-        return new WheelMouse(scales) {
+        return new WheelMouse(scales, listener) {
             @Override
             void repaint() {
                 Pane2D.this.repaint();
             }
-
-            @Override
-            public void mouseMoved(double x, double y) {
-                Pane2D.this.mouseMoved(x, y);
-            }
-
-            @Override
-            public void mousePressed(double x, double y) {
-                Pane2D.this.mousePressed(x, y);
-            }
         };
-    }
-
-    protected void mouseMoved(double x, double y) {
-
-    }
-
-    protected void mousePressed(double x, double y) {
-
     }
 
     @Override

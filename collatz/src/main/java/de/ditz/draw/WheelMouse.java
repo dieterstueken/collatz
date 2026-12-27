@@ -5,6 +5,9 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 
+import static de.ditz.draw.CoordinateListener.EventType.moved;
+import static de.ditz.draw.CoordinateListener.EventType.pressed;
+
 /**
  * Created by IntelliJ IDEA.
  * User: stueken
@@ -14,18 +17,16 @@ import java.awt.event.MouseWheelEvent;
 abstract public class WheelMouse extends MouseAdapter {
 
     final Scale2D scales;
+    final CoordinateListener listener;
 
     int ix, iy;
 
-    public WheelMouse(Scale2D scales) {
+    public WheelMouse(Scale2D scales, CoordinateListener listener) {
         this.scales = scales;
+        this.listener = listener;
     }
 
     abstract void repaint();
-
-    abstract void mouseMoved(double x, double y);
-
-    abstract void mousePressed(double x, double y);
 
     void setPos(MouseEvent e) {
         ix = e.getX();
@@ -49,7 +50,7 @@ abstract public class WheelMouse extends MouseAdapter {
             setPos(e);
             double x = scales.sx.val(e.getX());
             double y = scales.sy.val(e.getY());
-            mousePressed(x, y);
+            listener.send(pressed, x, y);
         }
     }
 
@@ -58,7 +59,7 @@ abstract public class WheelMouse extends MouseAdapter {
         super.mouseMoved(e);
         double x = scales.sx.val(e.getX());
         double y = scales.sy.val(e.getY());
-        mouseMoved(x, y);
+        listener.send(moved, x, y);
     }
 
     @Override

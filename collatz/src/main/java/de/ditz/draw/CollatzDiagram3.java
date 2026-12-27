@@ -12,7 +12,7 @@ import static de.ditz.draw.CollatzDiagram.p2;
  * Date: 30.06.24
  * Time: 15:58
  */
-public class CollatzDiagram3 extends AbstractDiagram {
+public class CollatzDiagram3 extends AbstractDiagram implements CoordinateListener {
 
     public static void main(String ... args) {
         SwingUtilities.invokeLater(CollatzDiagram3::openFrame);
@@ -23,16 +23,7 @@ public class CollatzDiagram3 extends AbstractDiagram {
     }
 
     static Pane2D openPane() {
-
-        Pane2D pane = new Pane2D(32) {
-
-            @Override
-            protected void mouseMoved(double x, double y) {
-                //super.mouseMoved(x, y);
-                System.out.format("%.0f %.1f\n", p2(x), p2(y));
-            }
-        };
-
+        Pane2D pane = new Pane2D(32);
         return pane.addLabels().addPainter(CollatzDiagram3::new);
     }
 
@@ -147,6 +138,12 @@ public class CollatzDiagram3 extends AbstractDiagram {
 
     public void paint2D(Graphics2D g) {
          new Paint(g).paint();
+    }
+
+    @Override
+    public void send(EventType type, double x, double y) {
+        if(type==EventType.moved)
+            System.out.format("%.0f %.1f\n", p2(x), p2(y));
     }
 
     int lm(long m) {

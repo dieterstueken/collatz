@@ -6,7 +6,7 @@ package de.ditz.draw;
  * Date: 20.05.25
  * Time: 19:04
  */
-abstract public class AbstractDiagram implements Paint2D {
+abstract public class AbstractDiagram extends ScaledDiagram {
 
     static final double L32 = Math.log(1.5);
 
@@ -31,9 +31,7 @@ abstract public class AbstractDiagram implements Paint2D {
         return Math.pow(1.5, value);
     }
 
-    protected final Scale2D scales;
-
     public AbstractDiagram(Scale2D scales) {
-        this.scales = scales;
+        super(scales);
     }
 }

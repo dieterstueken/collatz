@@ -9,7 +9,7 @@ import java.awt.*;
  * Date: 14.02.26
  * Time: 16:31
  */
-public class Spiral1 extends AbstractDiagram {
+public class Spiral1 extends AbstractDiagram implements CoordinateListener {
 
     static void main(String ... args) {
         SwingUtilities.invokeLater(Spiral1::openFrame);
@@ -26,23 +26,7 @@ public class Spiral1 extends AbstractDiagram {
     }
 
     static Pane2D openPane() {
-
-        Pane2D pane = new Pane2D(32) {
-            @Override
-            protected void mousePressed(double x, double y) {
-                double tau = Math.atan2(x,y)/Math.TAU;
-                tau -= Math.floor(tau);
-
-                double dist = Math.hypot(x, y);
-                double turn = Math.rint(dist-tau) + tau;
-
-                double p = Math.pow(1.5, turn);
-                long n = Math.round(p);
-
-                System.out.format("%5.2f %8.2f %8.1f    %d:%d\n", tau, turn, p, n2(n), n3(n));
-            }
-        };
-
+        Pane2D pane = new Pane2D(32);
         return pane.addLabels().addPainter(Spiral1::new);
     }
 
@@ -52,6 +36,22 @@ public class Spiral1 extends AbstractDiagram {
 
     public void paint2D(Graphics2D g) {
         new Paint(g).paint();
+    }
+
+    @Override
+    public void send(EventType type, double x, double y) {
+        if(type==EventType.pressed) {
+            double tau = Math.atan2(x,y)/Math.TAU;
+            tau -= Math.floor(tau);
+
+            double dist = Math.hypot(x, y);
+            double turn = Math.rint(dist-tau) + tau;
+
+            double p = Math.pow(1.5, turn);
+            long n = Math.round(p);
+
+            System.out.format("%5.2f %8.2f %8.1f    %d:%d\n", tau, turn, p, n2(n), n3(n));
+        }
     }
 
     class Paint {
