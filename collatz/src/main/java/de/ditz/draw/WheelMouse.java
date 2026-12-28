@@ -74,7 +74,10 @@ abstract public class WheelMouse extends MouseAdapter {
 
     @Override
     public void mouseClicked(MouseEvent e) {
-        repaint();
+        int m = e.getModifiersEx();
+        //m &= InputEvent.BUTTON3_DOWN_MASK;
+        if (m != 0)
+            repaint();
     }
 
     @Override

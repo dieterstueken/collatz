@@ -5,8 +5,6 @@ import de.ditz.collatz.Digitizer;
 import javax.swing.*;
 import java.awt.*;
 
-import static de.ditz.draw.CollatzDiagram.*;
-
 /**
  * Created by IntelliJ IDEA.
  * User: stueken
@@ -17,7 +15,7 @@ public class CollatzDiagram2 extends AbstractDiagram implements CoordinateListen
 
     static final Digitizer DIG6 = new Digitizer("012345") ;
 
-    public static void main(String ... args) {
+    static void main(String ... args) {
         SwingUtilities.invokeLater(CollatzDiagram2::openFrame);
     }
 

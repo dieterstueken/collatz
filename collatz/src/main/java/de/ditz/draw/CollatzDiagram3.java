@@ -3,9 +3,6 @@ package de.ditz.draw;
 import javax.swing.*;
 import java.awt.*;
 
-import static de.ditz.draw.CollatzDiagram.l2;
-import static de.ditz.draw.CollatzDiagram.p2;
-
 /**
  * Created by IntelliJ IDEA.
  * User: stueken

@@ -16,9 +16,6 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
         SwingUtilities.invokeLater(Spiral1::openFrame);
     }
 
-    
-
-    static final double STEP = 0.0125;
     static final double L15 = Math.log(1.5);
     static final long MAX = 100000;
 
@@ -32,12 +29,11 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
     );
 
     Color color(long n) {
+        return color(n2(n) + n3(n));
+    }
 
-        int l = n2(n) + n3(n);
-        if(l==0)
-            return Color.GRAY;
-
-        return COLORS.get(l%6);
+    Color color(int len) {
+        return len==0 ? Color.GRAY : COLORS.get(len%6);
     }
 
     static void openFrame() {
@@ -59,16 +55,35 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
         new Paint(g).paint();
     }
 
-    static long p2(int n) {
-        return 1<<n;
+
+    /**
+     * convert a turn into a radius
+     * @param turn
+     * @return radius
+     */
+    double radius(double turn) {
+        //double r = Math.log(1+Math.log(turn+1));
+        //double r = L15*(1-Math.pow(1.5, -turn));
+        //double r = Math.log(turn+1) / (turn+1);
+        return turn;
     }
 
-    static long p3(int n) {
-        long p3 = 1;
-        while(n-->0) {
-            p3 *= 3;
-        }
-        return p3;
+    /**
+     * Convert a radius back into a turn factor;
+     * @param radius
+     * @return turn
+     */
+    double turn(double radius) {
+        return radius;
+    }
+
+    /**
+     * Transform an index into a turn.
+     * @param index to transform.
+     * @return turn
+     */
+    double turn(long index) {
+        return Math.log(index)/L15;
     }
 
     @Override
@@ -78,7 +93,7 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
             tau -= Math.floor(tau);
 
             double dist = Math.hypot(x, y);
-            double turn = Math.rint(dist-tau) + tau;
+            double turn = turn(Math.rint(dist-tau) + tau);
 
             double p = Math.pow(1.5, turn);
             long n = Math.round(p);
@@ -91,8 +106,6 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
 
             System.out.format("%5.0f° %8d %10d * %d/%d:%d = %d >> %d\n",
                     360*tau, n, k, n2, n3, n2x, nx, nx>>n2x);
-
-            Color c = color(n);
         }
     }
 
@@ -101,73 +114,66 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
 
         double x0 = 0;
         double y0 = 0;
-        int step = 0;
+        double step = 0;
 
         Paint(Graphics2D g) {
             this.g = g;
         }
 
         void paint() {
-            spiral();
-        }
-        
-        void pointAt(long n, Draw draw) {
-            pointAt(n, color(n), draw);
+            for(long n=1; n<MAX; ++n) {
+                drawGroup(n);
+                if(step<1)
+                    break;
+            }
         }
 
-        void pointAt(long n, Color color, Draw draw) {
+        private void drawGroup(long n) {
+            int n2 = n2(n);
+            int n3 = n3(n);
+            Color color = color(n2+n3);
+            double t = turn(n);
+
+            // find if it is a group origin
+            if(n2!=0 && n3==0) {
+                // group end
+                long nx = n * p3(n2) / p2(n2);
+                drawAt(nx, this::resetTo);
+                g.setColor(color);
+                turnAt(t, this::lineTo);
+            } else {
+                // just jump to
+                turnAt(t, this::resetTo);
+            }
+
+            double px = this.x0;
+            double py = this.y0;
+            g.setColor(Color.GRAY);
+
+            double dt = turn(n+1) - t;
+            int m = (int) Math.ceil(dt*36);  // allow 10° steps
+            dt /= m;
+            t += dt;
+            for(int k=0; k<m; ++k, t += dt) {
+                turnAt(t, this::lineTo);
+            }
+
             g.setColor(color);
-            drawAt(n, draw);
+            resetTo(px, py);
+            drawPoint(px, py);
         }
 
         void drawAt(long n, Draw draw) {
-            turnAt(Math.log(n)/L15, draw);
-        }
-
-        void segmentAt(long n) {
-            if(n%2==0) {
-                drawAt(3*n/2, this::resetTo);
-                pointAt(n, this::segPoint);
-            } else
-                pointAt(n, this::drawOval);
-        }
-
-        void segPoint(double x, double y) {
-            segmentTo(x,y);
-            drawOval(x, y);
+            turnAt(turn(n), draw);
         }
 
         void turnAt(double turn, Draw draw) {
             double phi = turn*Math.TAU;
-            //double r = Math.log(1+Math.log(turn+1));
-            //double r = L15*(1-Math.pow(1.5, -turn));
-            //double r = Math.log(turn+1) / (turn+1);
-            double r = turn;
+
+            double r = radius(turn);
             double x  = r*Math.sin(phi);
             double y  = r*Math.cos(phi);
             draw.at(x, y);
-        }
-
-        void spiral() {
-
-            // draw inner spiral
-            g.setColor(Color.GRAY);
-            for(double t=0; t<12.25; t+=1/72.0)
-                turnAt(t, this::lineTo);
-
-            long n = Math.round(Math.ceil(Math.pow(1.5, 12.25)));
-            drawAt(n, this::lineTo);
-
-            // draw inner dots
-            for(int i=1; i<n; ++i) {
-                segmentAt(i);
-            }
-
-            drawAt(n, this::resetTo);
-
-            do {
-               lineDot(n++);
-            } while(this.step>0);
         }
 
         /**
@@ -181,9 +187,7 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
 
         public void resetTo(double x, double y) {
             // distance by pixel
-            double dx = Math.hypot((x - x0)*scales.sx.dpu, (y-y0)*scales.sy.dpu);
-            step = (int)(dx/3);
-
+            step = Math.hypot((x - x0)*scales.sx.dpu, (y-y0)*scales.sy.dpu);
             x0 = x;
             y0 = y;
         }
@@ -199,42 +203,14 @@ public class Spiral1 extends AbstractDiagram implements CoordinateListener {
             g.drawLine(ix0, iy0, ix1, iy1);
         }
 
-        void lineDot(long n) {
-            g.setColor(color(n));
-            if(n%2==0) {
-                long k = 3*n/2;
-                drawAt(k, this::segmentTo);
+        void drawPoint(double x, double y) {
+            int s = Math.min((int)step/3, 5);
+            if(s>1) {
+                int ix = scales.sx.pix(x) - s;
+                int iy = scales.sy.pix(y) - s;
+                s *= 2;
+                g.fillOval(ix, iy, s, s);
             }
-            drawAt(n+1, this::lineDot);
-        }
-
-        /**
-         * Draw a line to the given position and place a dot at the previous position.
-         * Use the current color to draw the dot.
-         */
-        void lineDot(double x, double y) {
-
-            Color saved = g.getColor();
-            g.setColor(Color.GRAY);
-            segmentTo(x, y);
-            g.setColor(saved);
-
-            if(step>0) {
-                drawOval(x0, y0, Math.min(step, 5));
-            }
-
-            resetTo(x, y);
-        }
-
-        void drawOval(double x, double y) {
-            drawOval(x, y, 5);
-        }
-
-        void drawOval(double x, double y, int s) {
-            int ix = scales.sx.pix(x)-s;
-            int iy = scales.sy.pix(y)-s;
-            s *= 2;
-            g.fillOval(ix, iy, s, s);
         }
     }
 }
